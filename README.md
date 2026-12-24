@@ -144,6 +144,17 @@ print(result1) # outputs 8.8 million
 print(result2) # outputs Finance, technology, and tourism
 ```
 
+### LangChain model settings
+
+Pass the same `llm_string` to `update` and `lookup`. Only prompts cached
+with those model settings compete for a semantic match. To remove an entry,
+use `cache.delete(prompt, llm_string=llm_string)`. A namespace flush still
+clears all models in that namespace.
+
+Entries written before this change have no model information. They remain
+available through unscoped calls, but lookups with an explicit `llm_string`
+will miss until the model writes its own entry.
+
 ## Contributing
 
 We appreciate your contributions! If you'd like to contribute to this project, please fork the repository, make changes, and submit a pull request.

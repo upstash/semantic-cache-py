@@ -1,5 +1,8 @@
 from time import sleep
 import unittest
+
+from langchain_core.outputs.generation import Generation
+
 from upstash_semantic_cache.semantic_cache import SemanticCache
 from dotenv import load_dotenv
 import os
@@ -121,6 +124,22 @@ class TestSemanticCache(unittest.TestCase):
         result = self.cache.get(key)
         # Assert that the result is None
         self.assertIsNone(result)
+        self.refresh()
+
+    def test_lookup_is_scoped_to_the_model(self):
+        # Store the same prompt under two different model settings
+        prompt = "What is the refund window?"
+        answer_a = [Generation(text="30 days")]
+        answer_b = [Generation(text="14 days")]
+        self.cache.update(prompt, "model=A", answer_a)
+        self.cache.update(prompt, "model=B", answer_b)
+        sleep(1)
+        # Assert that each model only gets its own answer
+        self.assertEqual(self.cache.lookup(prompt, "model=A"), answer_a)
+        self.assertEqual(self.cache.lookup(prompt, "model=B"), answer_b)
+        # Assert that other models and unscoped lookups miss both entries
+        self.assertIsNone(self.cache.lookup(prompt, "model=C"))
+        self.assertIsNone(self.cache.lookup(prompt))
         self.refresh()
 
     def refresh(self):
